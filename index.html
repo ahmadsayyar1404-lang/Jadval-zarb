@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>جدول ضرب تعاملی</title>
+    <title>تمرین جدول ضرب</title>
     <!-- کیت توسعه ایتا -->
     <script src="https://eitaa.com/sdk/eitaa-web-app.js"></script>
     <style>
@@ -18,7 +18,6 @@
             --text-muted: #9ca3af;
             --border: #263142;
             --cell-bg: #1c2536;
-            --cell-highlight: #1d4ed8;
         }
         * {
             box-sizing: border-box;
@@ -44,7 +43,7 @@
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 14px 16px;
+            padding: 12px 16px;
             margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
@@ -55,11 +54,23 @@
             color: #fff;
         }
         .user-badge {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--accent);
-            background: rgba(59, 130, 246, 0.12);
-            padding: 4px 10px;
+            background: rgba(59, 130, 246, 0.14);
+            padding: 3px 9px;
             border-radius: 20px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        .invite-btn {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
         }
         .tabs {
             display: grid;
@@ -76,7 +87,6 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.2s;
         }
         .tab-btn.active {
             background: var(--accent);
@@ -103,12 +113,11 @@
             background: var(--cell-bg);
             color: var(--text-main);
             border: 1px solid var(--border);
-            padding: 8px 0;
+            padding: 9px 0;
             border-radius: 8px;
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.15s;
         }
         .num-btn.active {
             background: var(--accent);
@@ -130,13 +139,9 @@
             align-items: center;
             font-size: 15px;
             cursor: pointer;
-            transition: background 0.15s, transform 0.1s;
-        }
-        .row-item:active {
-            transform: scale(0.98);
         }
         .row-item.selected {
-            background: rgba(59, 130, 246, 0.2);
+            background: rgba(59, 130, 246, 0.22);
             border-color: var(--accent);
         }
         .row-result {
@@ -148,7 +153,6 @@
             min-width: 48px;
             text-align: center;
         }
-        /* بخش آزمون */
         .quiz-header {
             display: flex;
             justify-content: space-between;
@@ -182,7 +186,6 @@
             font-size: 18px;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.15s;
         }
         .opt-btn.correct {
             background: var(--success);
@@ -216,26 +219,41 @@
             margin-top: 6px;
             font-weight: bold;
         }
+        .copy-box {
+            display: none;
+            margin-top: 10px;
+            background: #0f172a;
+            border: 1px dashed var(--accent);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12px;
+            color: #e2e8f0;
+            white-space: pre-line;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <header>
-        <h1>جدول ضرب هوشمند</h1>
-        <span class="user-badge" id="user-name">کاربر مهمان</span>
+        <div>
+            <h1>تمرین جدول ضرب</h1>
+            <span class="user-badge" id="user-name">کاربر ایتا</span>
+        </div>
+        <button type="button" class="invite-btn" id="btn-invite">دعوت دوستان</button>
     </header>
 
     <div class="tabs">
-        <button class="tab-btn active" id="tab-learn" onclick="switchMode('learn')">آموزش و مرور</button>
-        <button class="tab-btn" id="tab-quiz" onclick="switchMode('quiz')">آزمون سریع</button>
+        <button type="button" class="tab-btn active" id="tab-learn">آموزش و مرور</button>
+        <button type="button" class="tab-btn" id="tab-quiz">آزمون سریع</button>
     </div>
 
     <!-- پنل آموزش -->
     <div class="panel active" id="panel-learn">
         <div class="number-selector" id="num-buttons"></div>
         <div class="table-list" id="table-list"></div>
-        <button class="action-btn secondary" onclick="shareTable()">اشتراک‌گذاری این جدول در ایتا</button>
+        <button type="button" class="action-btn secondary" id="btn-share-table">اشتراک‌گذاری این جدول در ایتا</button>
+        <div class="copy-box" id="copy-box-learn"></div>
     </div>
 
     <!-- پنل آزمون -->
@@ -247,12 +265,18 @@
         <div class="question-box" id="question-text">۷ × ۸ = ؟</div>
         <div class="options-grid" id="options-box"></div>
         <div class="feedback" id="quiz-feedback"></div>
-        <button class="action-btn" onclick="shareScore()">ارسال امتیاز به دوستان در ایتا</button>
+        <button type="button" class="action-btn" id="btn-share-score">ارسال امتیاز به دوستان در ایتا</button>
+        <div class="copy-box" id="copy-box-quiz"></div>
     </div>
 </div>
 
 <script>
-    const webApp = window.Eitaa && window.Eitaa.WebApp ? window.Eitaa.WebApp : null;
+    // ============================================================
+    // تنظیمات برنامه (در صورت نیاز به توکن در آینده، فقط در سرور استفاده شود)
+    // نیازی به قرار دادن توکن در این فایل HTML نیست (امنیت سمت کلاینت)
+    // ============================================================
+    const APP_LINK = 'https://eitaa.com/jadvalzarb1_app';
+
     let currentNum = 1;
     let score = 0;
     let totalQ = 0;
@@ -261,50 +285,57 @@
 
     const toPersianDigits = (num) => num.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 
-    function initEitaa() {
-        if (!webApp) return;
-        try {
-            webApp.ready();
-            webApp.setHeaderColor('#151c28');
-            webApp.setBackgroundColor('#0b0f17');
+    function getWebApp() {
+        return (window.Eitaa && window.Eitaa.WebApp) ? window.Eitaa.WebApp : null;
+    }
 
-            if (webApp.initDataUnsafe && webApp.initDataUnsafe.user) {
-                const user = webApp.initDataUnsafe.user;
-                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+    function initEitaa() {
+        const app = getWebApp();
+        if (!app) return;
+        try {
+            if (typeof app.ready === 'function') app.ready();
+            if (typeof app.expand === 'function') app.expand();
+            if (typeof app.setHeaderColor === 'function') app.setHeaderColor('#151c28');
+            if (typeof app.setBackgroundColor === 'function') app.setBackgroundColor('#0b0f17');
+
+            if (app.initDataUnsafe && app.initDataUnsafe.user) {
+                const u = app.initDataUnsafe.user;
+                const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
                 if (fullName) {
                     document.getElementById('user-name').textContent = fullName;
                 }
             }
 
-            // مدیریت دکمه بازگشت ایتا
-            webApp.BackButton.onClick(() => {
-                if (document.getElementById('panel-quiz').classList.contains('active')) {
-                    switchMode('learn');
-                } else {
-                    webApp.BackButton.hide();
-                    webApp.close();
-                }
-            });
-        } catch (e) {
-            console.warn('Eitaa SDK init warning:', e);
+            // دکمه بازگشت فقط وقتی در تب آزمون هستیم به آموزش برگردد؛ هرگز close() صدا نزنید
+            if (app.BackButton && typeof app.BackButton.onClick === 'function') {
+                app.BackButton.hide();
+                app.BackButton.onClick(function() {
+                    if (document.getElementById('panel-quiz').classList.contains('active')) {
+                        switchMode('learn');
+                    }
+                });
+            }
+        } catch (err) {
+            console.warn('SDK Init:', err);
         }
     }
 
     function switchMode(mode) {
-        const isQuiz = mode === 'quiz';
+        const isQuiz = (mode === 'quiz');
         document.getElementById('tab-learn').classList.toggle('active', !isQuiz);
         document.getElementById('tab-quiz').classList.toggle('active', isQuiz);
         document.getElementById('panel-learn').classList.toggle('active', !isQuiz);
         document.getElementById('panel-quiz').classList.toggle('active', isQuiz);
 
-        if (webApp && webApp.BackButton) {
+        const app = getWebApp();
+        if (app && app.BackButton) {
             if (isQuiz) {
-                webApp.BackButton.show();
-                generateQuestion();
+                app.BackButton.show();
             } else {
-                webApp.BackButton.hide();
+                app.BackButton.hide();
             }
-        } else if (isQuiz) {
+        }
+        if (isQuiz) {
             generateQuestion();
         }
     }
@@ -314,17 +345,18 @@
         container.innerHTML = '';
         for (let i = 1; i <= 10; i++) {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'num-btn' + (i === currentNum ? ' active' : '');
             btn.textContent = toPersianDigits(i);
-            btn.onclick = () => selectNumber(i);
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                currentNum = i;
+                renderNumberButtons();
+                renderTable();
+            });
             container.appendChild(btn);
         }
-    }
-
-    function selectNumber(n) {
-        currentNum = n;
-        renderNumberButtons();
-        renderTable();
     }
 
     function renderTable() {
@@ -333,7 +365,9 @@
         for (let i = 1; i <= 10; i++) {
             const row = document.createElement('div');
             row.className = 'row-item';
-            row.onclick = () => row.classList.toggle('selected');
+            row.addEventListener('click', function() {
+                row.classList.toggle('selected');
+            });
             row.innerHTML = `
                 <span>${toPersianDigits(currentNum)} × ${toPersianDigits(i)}</span>
                 <span class="row-result">${toPersianDigits(currentNum * i)}</span>
@@ -345,7 +379,7 @@
     function generateQuestion() {
         locked = false;
         document.getElementById('quiz-feedback').textContent = '';
-        const a = Math.floor(Math.random() * 9) + 2; // 2 تا 10
+        const a = Math.floor(Math.random() * 9) + 2;
         const b = Math.floor(Math.random() * 9) + 2;
         currentAnswer = a * b;
         document.getElementById('question-text').textContent = `${toPersianDigits(a)} × ${toPersianDigits(b)} = ؟`;
@@ -362,9 +396,13 @@
         box.innerHTML = '';
         shuffled.forEach(val => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'opt-btn';
             btn.textContent = toPersianDigits(val);
-            btn.onclick = () => checkAnswer(btn, val);
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                checkAnswer(btn, val);
+            });
             box.appendChild(btn);
         });
     }
@@ -392,31 +430,63 @@
         setTimeout(generateQuestion, 1100);
     }
 
-    function sendToEitaa(text) {
-        const shareUrl = `https://eitaa.com/share/url?url=${encodeURIComponent(text)}`;
-        if (webApp && webApp.openEitaaLink) {
-            webApp.openEitaaLink(shareUrl);
-        } else {
-            window.open(shareUrl, '_blank');
+    function copyFallback(text, boxId) {
+        const box = document.getElementById(boxId);
+        if (box) {
+            box.style.display = 'block';
+            box.textContent = 'متن آماده ارسال (کپی شد):\n' + text;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
         }
     }
 
-    function shareTable() {
-        let lines = [`جدول ضرب عدد ${toPersianDigits(currentNum)}:`];
-        for (let i = 1; i <= 10; i++) {
-            lines.push(`${toPersianDigits(currentNum)} × ${toPersianDigits(i)} = ${toPersianDigits(currentNum * i)}`);
+    function shareContent(text, boxId) {
+        const shareUrl = `https://eitaa.com/share/url?url=${encodeURIComponent(APP_LINK)}&text=${encodeURIComponent(text)}`;
+        const app = getWebApp();
+
+        // کپی پشتیبان در هر حالت تا اگر WebView اجازه باز کردن لینک نداد کاربر متن را داشته باشد
+        copyFallback(text + '\n' + APP_LINK, boxId);
+
+        if (app && typeof app.openEitaaLink === 'function') {
+            try {
+                app.openEitaaLink(shareUrl);
+                return;
+            } catch (e) {
+                console.warn('openEitaaLink failed:', e);
+            }
         }
-        sendToEitaa(lines.join('\n'));
+        // جلوگیری از خروج ناگهانی از برنامه در WebView
+        if (app && typeof app.showAlert === 'function') {
+            app.showAlert('متن آماده اشتراک‌گذاری کپی شد! می‌توانید در هر گفتگو جای‌گذاری (Paste) کنید.');
+        }
     }
 
-    function shareScore() {
-        const msg = `من در آزمون جدول ضرب امتیاز ${toPersianDigits(score)} از ${toPersianDigits(totalQ)} گرفتم!`;
-        sendToEitaa(msg);
-    }
+    document.addEventListener('DOMContentLoaded', function() {
+        initEitaa();
+        renderNumberButtons();
+        renderTable();
 
-    initEitaa();
-    renderNumberButtons();
-    renderTable();
+        document.getElementById('tab-learn').addEventListener('click', () => switchMode('learn'));
+        document.getElementById('tab-quiz').addEventListener('click', () => switchMode('quiz'));
+
+        document.getElementById('btn-invite').addEventListener('click', function() {
+            shareContent('بیا با برنامک تمرین جدول ضرب بازی کن و امتیاز بگیر:', 'copy-box-learn');
+        });
+
+        document.getElementById('btn-share-table').addEventListener('click', function() {
+            let lines = [`جدول ضرب عدد ${toPersianDigits(currentNum)}:`];
+            for (let i = 1; i <= 10; i++) {
+                lines.push(`${toPersianDigits(currentNum)} × ${toPersianDigits(i)} = ${toPersianDigits(currentNum * i)}`);
+            }
+            shareContent(lines.join('\n'), 'copy-box-learn');
+        });
+
+        document.getElementById('btn-share-score').addEventListener('click', function() {
+            const msg = `من در آزمون جدول ضرب امتیاز ${toPersianDigits(score)} از ${toPersianDigits(totalQ)} گرفتم! تو هم امتحان کن:`;
+            shareContent(msg, 'copy-box-quiz');
+        });
+    });
 </script>
 </body>
 </html>
