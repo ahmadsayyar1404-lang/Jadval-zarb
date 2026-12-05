@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>جدول ضرب تعاملی</title>
+    <!-- کیت توسعه ایتا -->
+    <script src="https://eitaa.com/sdk/eitaa-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f17;
+            --card-bg: #151c28;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #263142;
+            --cell-bg: #1c2536;
+            --cell-highlight: #1d4ed8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+        header {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            font-size: 16px;
+            color: #fff;
+        }
+        .user-badge {
+            font-size: 12px;
+            color: var(--accent);
+            background: rgba(59, 130, 246, 0.12);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .panel {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .panel.active {
+            display: block;
+        }
+        .number-selector {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .num-btn {
+            background: var(--cell-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .num-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .table-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .row-item {
+            background: var(--cell-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+        .row-item:active {
+            transform: scale(0.98);
+        }
+        .row-item.selected {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--accent);
+        }
+        .row-result {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            padding: 3px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            min-width: 48px;
+            text-align: center;
+        }
+        /* بخش آزمون */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .question-box {
+            background: var(--cell-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 16px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 14px;
+            direction: ltr;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .opt-btn {
+            background: var(--cell-bg);
+            color: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .opt-btn.correct {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        .opt-btn.wrong {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        .action-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .action-btn.secondary {
+            background: #1f2937;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .feedback {
+            text-align: center;
+            font-size: 14px;
+            min-height: 22px;
+            margin-top: 6px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>جدول ضرب هوشمند</h1>
+        <span class="user-badge" id="user-name">کاربر مهمان</span>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="tab-learn" onclick="switchMode('learn')">آموزش و مرور</button>
+        <button class="tab-btn" id="tab-quiz" onclick="switchMode('quiz')">آزمون سریع</button>
+    </div>
+
+    <!-- پنل آموزش -->
+    <div class="panel active" id="panel-learn">
+        <div class="number-selector" id="num-buttons"></div>
+        <div class="table-list" id="table-list"></div>
+        <button class="action-btn secondary" onclick="shareTable()">اشتراک‌گذاری این جدول در ایتا</button>
+    </div>
+
+    <!-- پنل آزمون -->
+    <div class="panel" id="panel-quiz">
+        <div class="quiz-header">
+            <span>امتیاز: <strong id="score" style="color:#34d399">۰</strong></span>
+            <span>تعداد پاسخ: <strong id="total-q">۰</strong></span>
+        </div>
+        <div class="question-box" id="question-text">۷ × ۸ = ؟</div>
+        <div class="options-grid" id="options-box"></div>
+        <div class="feedback" id="quiz-feedback"></div>
+        <button class="action-btn" onclick="shareScore()">ارسال امتیاز به دوستان در ایتا</button>
+    </div>
+</div>
+
+<script>
+    const webApp = window.Eitaa && window.Eitaa.WebApp ? window.Eitaa.WebApp : null;
+    let currentNum = 1;
+    let score = 0;
+    let totalQ = 0;
+    let currentAnswer = 0;
+    let locked = false;
+
+    const toPersianDigits = (num) => num.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+    function initEitaa() {
+        if (!webApp) return;
+        try {
+            webApp.ready();
+            webApp.setHeaderColor('#151c28');
+            webApp.setBackgroundColor('#0b0f17');
+
+            if (webApp.initDataUnsafe && webApp.initDataUnsafe.user) {
+                const user = webApp.initDataUnsafe.user;
+                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+                if (fullName) {
+                    document.getElementById('user-name').textContent = fullName;
+                }
+            }
+
+            // مدیریت دکمه بازگشت ایتا
+            webApp.BackButton.onClick(() => {
+                if (document.getElementById('panel-quiz').classList.contains('active')) {
+                    switchMode('learn');
+                } else {
+                    webApp.BackButton.hide();
+                    webApp.close();
+                }
+            });
+        } catch (e) {
+            console.warn('Eitaa SDK init warning:', e);
+        }
+    }
+
+    function switchMode(mode) {
+        const isQuiz = mode === 'quiz';
+        document.getElementById('tab-learn').classList.toggle('active', !isQuiz);
+        document.getElementById('tab-quiz').classList.toggle('active', isQuiz);
+        document.getElementById('panel-learn').classList.toggle('active', !isQuiz);
+        document.getElementById('panel-quiz').classList.toggle('active', isQuiz);
+
+        if (webApp && webApp.BackButton) {
+            if (isQuiz) {
+                webApp.BackButton.show();
+                generateQuestion();
+            } else {
+                webApp.BackButton.hide();
+            }
+        } else if (isQuiz) {
+            generateQuestion();
+        }
+    }
+
+    function renderNumberButtons() {
+        const container = document.getElementById('num-buttons');
+        container.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'num-btn' + (i === currentNum ? ' active' : '');
+            btn.textContent = toPersianDigits(i);
+            btn.onclick = () => selectNumber(i);
+            container.appendChild(btn);
+        }
+    }
+
+    function selectNumber(n) {
+        currentNum = n;
+        renderNumberButtons();
+        renderTable();
+    }
+
+    function renderTable() {
+        const list = document.getElementById('table-list');
+        list.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+            const row = document.createElement('div');
+            row.className = 'row-item';
+            row.onclick = () => row.classList.toggle('selected');
+            row.innerHTML = `
+                <span>${toPersianDigits(currentNum)} × ${toPersianDigits(i)}</span>
+                <span class="row-result">${toPersianDigits(currentNum * i)}</span>
+            `;
+            list.appendChild(row);
+        }
+    }
+
+    function generateQuestion() {
+        locked = false;
+        document.getElementById('quiz-feedback').textContent = '';
+        const a = Math.floor(Math.random() * 9) + 2; // 2 تا 10
+        const b = Math.floor(Math.random() * 9) + 2;
+        currentAnswer = a * b;
+        document.getElementById('question-text').textContent = `${toPersianDigits(a)} × ${toPersianDigits(b)} = ؟`;
+
+        const options = new Set([currentAnswer]);
+        while (options.size < 4) {
+            const offset = (Math.floor(Math.random() * 7) - 3) * (Math.random() > 0.5 ? 1 : a);
+            const candidate = currentAnswer + (offset === 0 ? 2 : offset);
+            if (candidate > 0) options.add(candidate);
+        }
+
+        const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+        const box = document.getElementById('options-box');
+        box.innerHTML = '';
+        shuffled.forEach(val => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.textContent = toPersianDigits(val);
+            btn.onclick = () => checkAnswer(btn, val);
+            box.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(btn, val) {
+        if (locked) return;
+        locked = true;
+        totalQ++;
+        const feedback = document.getElementById('quiz-feedback');
+        if (val === currentAnswer) {
+            score++;
+            btn.classList.add('correct');
+            feedback.style.color = '#34d399';
+            feedback.textContent = 'آفرین! پاسخ درست بود';
+        } else {
+            btn.classList.add('wrong');
+            feedback.style.color = '#f87171';
+            feedback.textContent = `نادرست! پاسخ صحیح: ${toPersianDigits(currentAnswer)}`;
+            Array.from(document.querySelectorAll('.opt-btn')).forEach(b => {
+                if (b.textContent === toPersianDigits(currentAnswer)) b.classList.add('correct');
+            });
+        }
+        document.getElementById('score').textContent = toPersianDigits(score);
+        document.getElementById('total-q').textContent = toPersianDigits(totalQ);
+        setTimeout(generateQuestion, 1100);
+    }
+
+    function sendToEitaa(text) {
+        const shareUrl = `https://eitaa.com/share/url?url=${encodeURIComponent(text)}`;
+        if (webApp && webApp.openEitaaLink) {
+            webApp.openEitaaLink(shareUrl);
+        } else {
+            window.open(shareUrl, '_blank');
+        }
+    }
+
+    function shareTable() {
+        let lines = [`جدول ضرب عدد ${toPersianDigits(currentNum)}:`];
+        for (let i = 1; i <= 10; i++) {
+            lines.push(`${toPersianDigits(currentNum)} × ${toPersianDigits(i)} = ${toPersianDigits(currentNum * i)}`);
+        }
+        sendToEitaa(lines.join('\n'));
+    }
+
+    function shareScore() {
+        const msg = `من در آزمون جدول ضرب امتیاز ${toPersianDigits(score)} از ${toPersianDigits(totalQ)} گرفتم!`;
+        sendToEitaa(msg);
+    }
+
+    initEitaa();
+    renderNumberButtons();
+    renderTable();
+</script>
+</body>
+</html>
